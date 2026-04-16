@@ -57,7 +57,7 @@ with col1:
 with col2:
     blurb = st.text_area(
         "📝 What is the song about?",
-        placeholder="Describe the vibe, the lyrics, or the story...",
+        placeholder="write your inspiration, or lyrics, or ideas here, i.e. A man just bought a Chevy Equinox EV",
         height=100
     )
 
