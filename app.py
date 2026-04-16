@@ -90,8 +90,12 @@ if generate_btn:
                     }
                 )
                 
-                # Output is a URL to the generated audio file
-                audio_url = output
+                # REPLICATE UPDATE FIX:
+                # Extract the URL properly since Replicate now returns FileOutput objects
+                if isinstance(output, list):
+                    audio_url = output[0].url if hasattr(output[0], 'url') else str(output[0])
+                else:
+                    audio_url = output.url if hasattr(output, 'url') else str(output)
                 
                 # --- Success & Results Area ---
                 st.success("✨ Track generated successfully!")
