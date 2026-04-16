@@ -35,7 +35,7 @@ st.markdown("""
 
 # --- Header ---
 st.markdown('<p class="main-title">🎧 RJ MUSIC PLUS</p>', unsafe_allow_html=True)
-st.markdown('<p class="sub-title">Turn your ideas into a professional 30-second track!</p>', unsafe_allow_html=True)
+st.markdown('<p class="sub-title">Turn your ideas into a professional vocal track!</p>', unsafe_allow_html=True)
 st.divider()
 
 # Safely grab the Replicate API token from Streamlit's secure vault
@@ -68,37 +68,31 @@ st.write("") # Add a little vertical space
 _, col_btn, _ = st.columns([1, 2, 1])
 
 with col_btn:
-    generate_btn = st.button("🚀 Generate Hit Track", use_container_width=True)
+    generate_btn = st.button("🚀 Generate Vocal Track", use_container_width=True)
 
 if generate_btn:
     if not blurb.strip():
         st.warning("Please enter a blurb about the song before generating.")
     else:
-        with st.spinner(f"🔥 Mixing your {genre} track... (This takes about 1-2 minutes)"):
+        with st.spinner(f"🎤 Writing lyrics and recording vocals for your {genre} track... (This takes about 2-3 minutes)"):
             try:
-                # Construct the instruction for the model
-                prompt = f"A {genre} song. The song is about: {blurb}"
-                
-                # Call Meta's MusicGen model via Replicate
+                # Call MiniMax's music-2.6 model which supports vocals and automatic lyric generation
                 output = replicate.run(
-                    "meta/musicgen:671ac645ce5e552cc63a54a2bbff63fcf798043055d2dac5fc9e36a837eedcfb",
+                    "minimax/music-2.6",
                     input={
-                        "prompt": prompt,
-                        "model_version": "stereo-large",
-                        "output_format": "mp3",
-                        "duration": 30
+                        "prompt": f"Genre: {genre}. Theme: {blurb}",
+                        "lyrics_optimizer": True
                     }
                 )
                 
-                # REPLICATE UPDATE FIX:
-                # Extract the URL properly since Replicate now returns FileOutput objects
+                # Extract the URL properly
                 if isinstance(output, list):
                     audio_url = output[0].url if hasattr(output[0], 'url') else str(output[0])
                 else:
                     audio_url = output.url if hasattr(output, 'url') else str(output)
                 
                 # --- Success & Results Area ---
-                st.success("✨ Track generated successfully!")
+                st.success("✨ Vocal track generated successfully!")
                 
                 # Put the audio player and download button inside a nice visual container
                 with st.container():
@@ -110,7 +104,7 @@ if generate_btn:
                     st.download_button(
                         label="💾 Download MP3",
                         data=audio_data,
-                        file_name=f"{genre.lower().replace(' ', '_')}_rj_music_plus.mp3",
+                        file_name=f"{genre.lower().replace(' ', '_')}_vocal_track.mp3",
                         mime="audio/mp3",
                         use_container_width=True
                     )
