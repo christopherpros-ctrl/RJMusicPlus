@@ -4,9 +4,39 @@ import requests
 import os
 
 # App UI configuration
-st.set_page_config(page_title="AI Music App", page_icon="🎵")
-st.title("🎵 AI Music Generator")
-st.write("Turn your ideas into a 30-second track!")
+st.set_page_config(page_title="RJ MUSIC PLUS", page_icon="🎧", layout="centered")
+
+# --- Custom CSS for Aesthetics ---
+st.markdown("""
+<style>
+    /* Main title styling */
+    .main-title {
+        font-size: 50px !important;
+        font-weight: 800;
+        color: #FF4B4B; /* Streamlit Red */
+        margin-bottom: 0px;
+        text-align: center;
+    }
+    /* Subtitle styling */
+    .sub-title {
+        font-size: 18px;
+        color: #888888;
+        text-align: center;
+        margin-bottom: 30px;
+    }
+    /* Style the generate button to make it pop */
+    .stButton>button {
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 18px;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# --- Header ---
+st.markdown('<p class="main-title">🎧 RJ MUSIC PLUS</p>', unsafe_allow_html=True)
+st.markdown('<p class="sub-title">Turn your ideas into a professional 30-second track!</p>', unsafe_allow_html=True)
+st.divider()
 
 # Safely grab the Replicate API token from Streamlit's secure vault
 try:
@@ -15,30 +45,43 @@ except KeyError:
     st.error("🚨 API Key not found! Please add REPLICATE_API_TOKEN to your Streamlit secrets.")
     st.stop()
 
-# --- User Inputs ---
-genre = st.selectbox(
-    "Select a Genre:",
-    ["Rock", "KPOP", "Hip Hop", "Rat Pack"]
-)
+# --- User Inputs (Using Columns for better layout) ---
+col1, col2 = st.columns([1, 2])
 
-blurb = st.text_area(
-    "What is the song about?",
-    placeholder="Write a small blurb here..."
-)
+with col1:
+    genre = st.selectbox(
+        "🎶 Select a Genre:",
+        ["Rock", "KPOP", "Hip Hop", "Rat Pack", "Synthwave", "Cinematic"]
+    )
+
+with col2:
+    blurb = st.text_area(
+        "📝 What is the song about?",
+        placeholder="Describe the vibe, the lyrics, or the story...",
+        height=100
+    )
+
+st.write("") # Add a little vertical space
 
 # --- Generation Logic ---
-if st.button("Generate 30-Second Song"):
+# Center the generate button
+_, col_btn, _ = st.columns([1, 2, 1])
+
+with col_btn:
+    generate_btn = st.button("🚀 Generate Hit Track", use_container_width=True)
+
+if generate_btn:
     if not blurb.strip():
         st.warning("Please enter a blurb about the song before generating.")
     else:
-        with st.spinner(f"Generating your {genre} track... (This takes about 1-2 minutes)"):
+        with st.spinner(f"🔥 Mixing your {genre} track... (This takes about 1-2 minutes)"):
             try:
                 # Construct the instruction for the model
                 prompt = f"A {genre} song. The song is about: {blurb}"
                 
                 # Call Meta's MusicGen model via Replicate
                 output = replicate.run(
-                    "meta/musicgen:7a76a8258b23fae65c5a22debb8ce6f662659ec8e469c70a382b15312858b5fd",
+                    "meta/musicgen:671ac645ce5e552cc63a54a2bbff63fcf798043055d2dac5fc9e36a837eedcfb",
                     input={
                         "prompt": prompt,
                         "model_version": "stereo-large",
@@ -50,19 +93,23 @@ if st.button("Generate 30-Second Song"):
                 # Output is a URL to the generated audio file
                 audio_url = output
                 
-                st.success("Track generated successfully!")
+                # --- Success & Results Area ---
+                st.success("✨ Track generated successfully!")
                 
-                # Display an audio player widget in the app
-                st.audio(audio_url, format='audio/mp3')
-                
-                # Fetch the audio data for the download button
-                audio_data = requests.get(audio_url).content
-                st.download_button(
-                    label="Download MP3",
-                    data=audio_data,
-                    file_name=f"{genre.lower().replace(' ', '_')}_track.mp3",
-                    mime="audio/mp3"
-                )
+                # Put the audio player and download button inside a nice visual container
+                with st.container():
+                    st.markdown("### 🎧 Your New Track")
+                    st.audio(audio_url, format='audio/mp3')
+                    
+                    # Fetch the audio data for the download button
+                    audio_data = requests.get(audio_url).content
+                    st.download_button(
+                        label="💾 Download MP3",
+                        data=audio_data,
+                        file_name=f"{genre.lower().replace(' ', '_')}_rj_music_plus.mp3",
+                        mime="audio/mp3",
+                        use_container_width=True
+                    )
                 
             except Exception as e:
                 st.error(f"An error occurred during generation: {e}")
